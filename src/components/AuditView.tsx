@@ -127,43 +127,56 @@ export function AuditView({ logs, onInspectDevice }: AuditViewProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {filteredLogs.map((entry) => (
-                <tr key={entry.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="py-3 pl-5 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap align-top">
-                    {entry.timestamp}
-                  </td>
-                  <td className="px-3 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap align-top">
-                    {entry.category}
-                  </td>
-                  <td className="px-3 py-3 text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap align-top">
-                    {entry.action}
-                  </td>
-                  <td className="px-3 py-3 align-top">
-                    <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                      {entry.targetDeviceId ? (
-                        <button
-                          type="button"
-                          onClick={() => onInspectDevice(entry.targetDeviceId!)}
-                          className="text-left hover:text-emerald-700 hover:underline dark:hover:text-emerald-400"
-                        >
-                          {entry.targetLabel}
-                        </button>
-                      ) : (
-                        entry.targetLabel
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      {entry.details}
-                    </p>
-                  </td>
-                  <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap align-top">
-                    {entry.actor}
-                  </td>
-                  <td className="py-3 pl-3 pr-5 text-right text-xs font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap align-top">
-                    {entry.status}
+              {filteredLogs.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-12 text-center text-xs text-slate-500 dark:text-slate-400"
+                  >
+                    {logs.length === 0
+                      ? 'No audit events recorded yet. Enroll a device or update a policy to begin logging.'
+                      : 'No audit events match your current search or category filter.'}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredLogs.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td className="py-3 pl-5 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap align-top">
+                      {entry.timestamp}
+                    </td>
+                    <td className="px-3 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap align-top">
+                      {entry.category}
+                    </td>
+                    <td className="px-3 py-3 text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap align-top">
+                      {entry.action}
+                    </td>
+                    <td className="px-3 py-3 align-top">
+                      <div className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                        {entry.targetDeviceId ? (
+                          <button
+                            type="button"
+                            onClick={() => onInspectDevice(entry.targetDeviceId!)}
+                            className="text-left hover:text-emerald-700 hover:underline dark:hover:text-emerald-400"
+                          >
+                            {entry.targetLabel}
+                          </button>
+                        ) : (
+                          entry.targetLabel
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {entry.details}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap align-top">
+                      {entry.actor}
+                    </td>
+                    <td className="py-3 pl-3 pr-5 text-right text-xs font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap align-top">
+                      {entry.status}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

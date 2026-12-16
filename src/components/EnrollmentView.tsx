@@ -441,39 +441,50 @@ export function EnrollmentView({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {zeroTouchList.map((hw) => {
-                const pol = policies.find((p) => p.id === hw.assignedPolicyId);
-                return (
-                  <tr key={hw.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 pl-5 pr-3 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100">
-                      {hw.imei}
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300">
-                      {hw.serialNumber}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs font-medium text-slate-900 dark:text-slate-100">
-                      {hw.model}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400">
-                      {hw.reseller}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs text-slate-700 dark:text-slate-300">
-                      {pol?.name || 'Default'}
-                    </td>
-                    <td className="py-2.5 pl-3 pr-5 text-right text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {hw.state === 'Provisioned' ? (
-                        <span className="text-emerald-700 dark:text-emerald-400">
-                          Provisioned
-                        </span>
-                      ) : (
-                        <span className="text-amber-700 dark:text-amber-400">
-                          Awaiting First Boot
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+              {zeroTouchList.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-10 text-center text-xs text-slate-500 dark:text-slate-400"
+                  >
+                    No Zero-Touch hardware staged. Enter an IMEI and serial number above to pre-stage corporate devices.
+                  </td>
+                </tr>
+              ) : (
+                zeroTouchList.map((hw) => {
+                  const pol = policies.find((p) => p.id === hw.assignedPolicyId);
+                  return (
+                    <tr key={hw.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                      <td className="py-2.5 pl-5 pr-3 font-mono text-xs tabular-nums text-slate-900 dark:text-slate-100">
+                        {hw.imei}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300">
+                        {hw.serialNumber}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs font-medium text-slate-900 dark:text-slate-100">
+                        {hw.model}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                        {hw.reseller}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs text-slate-700 dark:text-slate-300">
+                        {pol?.name || 'Default'}
+                      </td>
+                      <td className="py-2.5 pl-3 pr-5 text-right text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                        {hw.state === 'Provisioned' ? (
+                          <span className="text-emerald-700 dark:text-emerald-400">
+                            Provisioned
+                          </span>
+                        ) : (
+                          <span className="text-amber-700 dark:text-amber-400">
+                            Awaiting First Boot
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

@@ -35,7 +35,7 @@ import { EnrollmentView } from './components/EnrollmentView';
 import { AuditView } from './components/AuditView';
 import { X } from 'lucide-react';
 
-const STORAGE_KEY = 'android_enterprise_mdm_state_v1';
+const STORAGE_KEY = 'android_enterprise_mdm_state_v2';
 
 interface PersistedState {
   devices: Device[];
@@ -473,7 +473,7 @@ export default function App() {
     setZeroTouchList(INITIAL_ZERO_TOUCH);
     setInspectedDeviceId(null);
     localStorage.removeItem(STORAGE_KEY);
-    setToastMessage('Restored initial enterprise fleet dataset.');
+    setToastMessage('Reset fleet and console state.');
   };
 
   const inspectedDevice =
@@ -528,6 +528,10 @@ export default function App() {
                 onBulkSync={handleBulkSync}
                 onBulkLock={handleBulkLock}
                 onBulkAssignPolicy={handleBulkAssignPolicy}
+                onEnrollClick={() => {
+                  setInspectedDeviceId(null);
+                  setActiveSection('enrollment');
+                }}
               />
             )}
 
@@ -543,6 +547,7 @@ export default function App() {
             {activeSection === 'apps' && (
               <AppsView
                 apps={apps}
+                devices={devices}
                 onUpdateApp={handleUpdateApp}
                 onAddApp={handleAddApp}
               />

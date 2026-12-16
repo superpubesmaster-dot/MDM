@@ -22,6 +22,7 @@ interface DevicesViewProps {
   onBulkSync: (deviceIds: string[]) => void;
   onBulkLock: (deviceIds: string[]) => void;
   onBulkAssignPolicy: (deviceIds: string[], policyId: string) => void;
+  onEnrollClick: () => void;
 }
 
 export function DevicesView({
@@ -31,6 +32,7 @@ export function DevicesView({
   onBulkSync,
   onBulkLock,
   onBulkAssignPolicy,
+  onEnrollClick,
 }: DevicesViewProps) {
   const [search, setSearch] = useState('');
   const [modeFilter, setModeFilter] = useState<EnrollmentMode | 'ALL'>('ALL');
@@ -260,7 +262,24 @@ export function DevicesView({
 
       {/* High-Density Fleet Table */}
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        {filteredDevices.length === 0 ? (
+        {devices.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+            <Smartphone className="h-8 w-8 text-slate-400" />
+            <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              No devices enrolled yet
+            </h3>
+            <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+              Enroll your first Android device using a 6-tap provisioning QR code or Zero-Touch hardware staging.
+            </p>
+            <button
+              type="button"
+              onClick={onEnrollClick}
+              className="mt-4 rounded-md bg-emerald-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+            >
+              Enroll First Device
+            </button>
+          </div>
+        ) : filteredDevices.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center px-4">
             <Smartphone className="h-8 w-8 text-slate-400" />
             <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">

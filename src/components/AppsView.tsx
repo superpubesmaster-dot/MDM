@@ -1,14 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import { AppWindow, Plus, Search, Settings2, X } from 'lucide-react';
-import { AppInstallMode, AppUpdatePriority, ManagedApp } from '../types/mdm';
+import { AppInstallMode, AppUpdatePriority, Device, ManagedApp } from '../types/mdm';
 
 interface AppsViewProps {
   apps: ManagedApp[];
+  devices: Device[];
   onUpdateApp: (updated: ManagedApp) => void;
   onAddApp: (newApp: ManagedApp) => void;
 }
 
-export function AppsView({ apps, onUpdateApp, onAddApp }: AppsViewProps) {
+export function AppsView({ apps, devices, onUpdateApp, onAddApp }: AppsViewProps) {
+  const activeDevices = useMemo(
+    () => devices.filter((d) => d.status !== 'Wiped'),
+    [devices]
+  );
   const [search, setSearch] = useState('');
   const [modeFilter, setModeFilter] = useState<AppInstallMode | 'ALL'>('ALL');
   const [configuringApp, setConfiguringApp] = useState<ManagedApp | null>(null);
@@ -180,9 +185,14 @@ export function AppsView({ apps, onUpdateApp, onAddApp }: AppsViewProps) {
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {filteredApps.map((app) => {
+                  const installedCount = activeDevices.filter((d) =>
+                    d.installedAppIds.includes(app.id)
+                  ).length;
+                  const targetCount =
+                    app.installMode === 'Force Install' ? activeDevices.length : installedCount;
                   const pct =
-                    app.targetCount > 0
-                      ? Math.min(100, Math.round((app.installedCount / app.targetCount) * 100))
+                    targetCount > 0
+                      ? Math.min(100, Math.round((installedCount / targetCount) * 100))
                       : 0;
                   return (
                     <tr
@@ -241,7 +251,7 @@ export function AppsView({ apps, onUpdateApp, onAddApp }: AppsViewProps) {
                       <td className="px-3 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex flex-col items-end gap-1">
                           <span className="font-mono text-xs tabular-nums text-slate-800 dark:text-slate-200">
-                            {app.installedCount}/{app.targetCount} ({pct}%)
+                            {installedCount}/{targetCount} ({pct}%)
                           </span>
                           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                             <div

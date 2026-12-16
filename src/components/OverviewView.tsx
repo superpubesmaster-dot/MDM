@@ -39,19 +39,29 @@ export function OverviewView({
   const driftCount = activeFleet.filter((d) => d.compliance === 'Policy Drift').length;
   const nonCompliantCount = activeFleet.filter((d) => d.compliance === 'Non-Compliant').length;
   const complianceRate =
-    activeFleet.length > 0 ? Math.round((compliantCount / activeFleet.length) * 100) : 100;
+    activeFleet.length > 0 ? Math.round((compliantCount / activeFleet.length) * 100) : null;
 
   const coboCount = activeFleet.filter((d) => d.enrollmentMode === 'COBO').length;
   const byodCount = activeFleet.filter((d) => d.enrollmentMode === 'BYOD').length;
   const cosuCount = activeFleet.filter((d) => d.enrollmentMode === 'COSU').length;
 
-  const totalAppTargets = apps.reduce((sum, app) => sum + app.targetCount, 0);
+  const totalAppTargets = apps.reduce(
+    (sum, app) =>
+      sum +
+      (app.installMode === 'Force Install'
+        ? activeFleet.length
+        : activeFleet.filter((d) => d.installedAppIds.includes(app.id)).length),
+    0
+  );
   const totalAppInstalled = apps.reduce(
-    (sum, app) => sum + Math.min(app.installedCount, app.targetCount),
+    (sum, app) =>
+      sum + activeFleet.filter((d) => d.installedAppIds.includes(app.id)).length,
     0
   );
   const appCoverageRate =
-    totalAppTargets > 0 ? Math.round((totalAppInstalled / totalAppTargets) * 100) : 100;
+    activeFleet.length > 0 && totalAppTargets > 0
+      ? Math.round((totalAppInstalled / totalAppTargets) * 100)
+      : null;
 
   const osVersions = [16, 15, 14, 13].map((ver) => {
     const count = activeFleet.filter((d) => d.osVersion === ver).length;
@@ -102,10 +112,12 @@ export function OverviewView({
             Compliance Rate
           </p>
           <p className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-400">
-            {complianceRate}%
+            {complianceRate !== null ? `${complianceRate}%` : '—'}
           </p>
           <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {compliantCount} of {activeFleet.length} endpoints verified
+            {activeFleet.length > 0
+              ? `${compliantCount} of ${activeFleet.length} endpoints verified`
+              : 'No endpoints enrolled yet'}
           </p>
         </div>
 
@@ -132,10 +144,10 @@ export function OverviewView({
             Managed App Rollout
           </p>
           <p className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">
-            {appCoverageRate}%
+            {appCoverageRate !== null ? `${appCoverageRate}%` : '—'}
           </p>
           <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {apps.length} approved Play packages deployed
+            {apps.length} approved Play packages configured
           </p>
         </div>
       </section>
@@ -234,7 +246,24 @@ export function OverviewView({
             </button>
           </div>
 
-          {attentionDevices.length === 0 ? (
+          {activeFleet.length === 0 ? (
+            <div className="mt-6 flex flex-col items-center justify-center rounded-md border border-dashed border-slate-200 py-12 text-center px-4 dark:border-slate-800">
+              <Smartphone className="h-8 w-8 text-slate-400" />
+              <p className="mt-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+                No Devices Enrolled
+              </p>
+              <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+                Enroll an Android device via QR provisioning or Zero-Touch to monitor compliance and push security policies.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('enrollment')}
+                className="mt-4 rounded-md bg-emerald-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+              >
+                Enroll First Device
+              </button>
+            </div>
+          ) : attentionDevices.length === 0 ? (
             <div className="mt-6 flex flex-col items-center justify-center rounded-md border border-dashed border-slate-200 py-12 text-center dark:border-slate-800">
               <ShieldCheck className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
               <p className="mt-2 text-sm font-medium text-slate-900 dark:text-slate-100">
@@ -332,38 +361,49 @@ export function OverviewView({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {auditLogs.slice(0, 5).map((entry) => (
-                <tr
-                  key={entry.id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                >
-                  <td className="py-2.5 pl-5 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                    {entry.timestamp}
-                  </td>
-                  <td className="px-3 py-2.5 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                    {entry.action}
-                  </td>
-                  <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                    {entry.targetDeviceId ? (
-                      <button
-                        type="button"
-                        onClick={() => onInspectDevice(entry.targetDeviceId!)}
-                        className="text-left hover:text-emerald-700 hover:underline dark:hover:text-emerald-400"
-                      >
-                        {entry.targetLabel}
-                      </button>
-                    ) : (
-                      entry.targetLabel
-                    )}
-                  </td>
-                  <td className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                    {entry.actor}
-                  </td>
-                  <td className="py-2.5 pl-3 pr-5 text-right text-xs font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-                    {entry.status}
+              {auditLogs.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="py-8 text-center text-xs text-slate-500 dark:text-slate-400"
+                  >
+                    No remote commands or policy events recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                auditLogs.slice(0, 5).map((entry) => (
+                  <tr
+                    key={entry.id}
+                    className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                  >
+                    <td className="py-2.5 pl-5 pr-3 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {entry.timestamp}
+                    </td>
+                    <td className="px-3 py-2.5 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                      {entry.action}
+                    </td>
+                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
+                      {entry.targetDeviceId ? (
+                        <button
+                          type="button"
+                          onClick={() => onInspectDevice(entry.targetDeviceId!)}
+                          className="text-left hover:text-emerald-700 hover:underline dark:hover:text-emerald-400"
+                        >
+                          {entry.targetLabel}
+                        </button>
+                      ) : (
+                        entry.targetLabel
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {entry.actor}
+                    </td>
+                    <td className="py-2.5 pl-3 pr-5 text-right text-xs font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                      {entry.status}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
