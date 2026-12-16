@@ -1,0 +1,6 @@
+{
+  "name": "Android Enterprise MDM",
+  "description": "Official Android Enterprise and Mobile Device Management console for seamless fleet administration and remote device security policy enforcement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
